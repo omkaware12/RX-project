@@ -15,21 +15,13 @@ import {
 } from "lucide-react";
 import {
   getVacancyHomepageData,
-  type MasterOption,
   type Vacancy,
 } from "../../../service/api/vacancyService";
 
 const PAGE_SIZE = 6;
 
-const activeOptions = (items: MasterOption[]) =>
-  items.filter((item) => item.isActive !== false);
-
 const JobsOfTheDay = () => {
-  const [categories, setCategories] = useState<MasterOption[]>([]);
-  const [departments, setDepartments] = useState<MasterOption[]>([]);
-  const [locations, setLocations] = useState<MasterOption[]>([]);
-  const [salaryTypes, setSalaryTypes] = useState<MasterOption[]>([]);
-  const [workTypes, setWorkTypes] = useState<MasterOption[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
   const [vacancies, setVacancies] = useState<Vacancy[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -45,13 +37,7 @@ const JobsOfTheDay = () => {
         const data = await getVacancyHomepageData();
 
         if (!isMounted) return;
-        setCategories(activeOptions(data.categories).sort(
-          (a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999)
-        ));
-        setDepartments(activeOptions(data.departments));
-        setLocations(activeOptions(data.locations));
-        setSalaryTypes(activeOptions(data.salaryTypes));
-        setWorkTypes(activeOptions(data.workTypes));
+        setCategories(data.categories);
         setVacancies(data.vacancies);
       } catch (err) {
         console.error("Failed to load homepage vacancies:", err);
@@ -64,9 +50,6 @@ const JobsOfTheDay = () => {
     loadHomepageData();
     return () => { isMounted = false; };
   }, []);
-
-  const optionName = (options: MasterOption[], id?: string) =>
-    options.find((option) => option.id === id)?.name;
 
   const groupedCategories = useMemo(() => {
     const publishedVacancies = vacancies.filter((vacancy) =>
@@ -91,8 +74,8 @@ const JobsOfTheDay = () => {
       .filter((group) => group.vacancies.length > 0);
   }, [categories, vacancies]);
 
-  const changePage = (categoryId: string, page: number) => {
-    setCurrentPages((previous) => ({ ...previous, [categoryId]: page }));
+  const changePage = (category: string, page: number) => {
+    setCurrentPages((previous) => ({ ...previous, [category]: page }));
   };
 
   const formatPostedDate = (value?: string) => {
@@ -163,10 +146,10 @@ const JobsOfTheDay = () => {
                   <JobCard
                     key={vacancy.id}
                     job={vacancy}
-                    department={optionName(departments, vacancy.departmentId)}
-                    location={optionName(locations, vacancy.locationId) || vacancy.location}
-                    salaryType={optionName(salaryTypes, vacancy.salaryTypeId)}
-                    workType={optionName(workTypes, vacancy.workTypeId)}
+                    department={vacancy.department}
+                    location={vacancy.location}
+                    salaryType={vacancy.salaryType}
+                    workType={vacancy.jobType}
                     postedDate={formatPostedDate(vacancy.createdAt || vacancy.postedAt)}
                   />
                 ))}
