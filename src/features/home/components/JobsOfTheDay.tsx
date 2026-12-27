@@ -76,7 +76,7 @@ const JobsOfTheDay = () => {
     return categories
       .map((category) => {
         const categoryVacancies = publishedVacancies
-          .filter((vacancy) => vacancy.categoryId === category.id)
+          .filter((vacancy) => vacancy.category === category)
           .sort((a, b) =>
             new Date(b.createdAt || b.postedAt || 0).getTime() -
             new Date(a.createdAt || a.postedAt || 0).getTime()
@@ -140,18 +140,18 @@ const JobsOfTheDay = () => {
         )}
 
         {!loading && !error && groupedCategories.map(({ category, vacancies: categoryVacancies, totalPages }) => {
-          const currentPage = Math.min(currentPages[category.id] || 1, totalPages);
+          const currentPage = Math.min(currentPages[category] || 1, totalPages);
           const visibleVacancies = categoryVacancies.slice(
             (currentPage - 1) * PAGE_SIZE,
             currentPage * PAGE_SIZE
           );
 
           return (
-            <section key={category.id} className="mb-16 last:mb-0" aria-label={category.name}>
+            <section key={category} className="mb-16 last:mb-0" aria-label={category}>
               <div className="mb-7 flex justify-center">
                 <div className="inline-flex max-w-full items-center gap-2 rounded-xl bg-[#123B55] px-5 py-3 text-center text-white shadow-md sm:px-7">
                   <Stethoscope size={19} className="shrink-0 text-[#75D7CE]" />
-                  <h3 className="text-sm font-bold sm:text-base">{category.name}</h3>
+                  <h3 className="text-sm font-bold sm:text-base">{category}</h3>
                   <span className="rounded-full bg-white/15 px-2 py-0.5 text-xs font-semibold">
                     {categoryVacancies.length}
                   </span>
@@ -175,12 +175,12 @@ const JobsOfTheDay = () => {
               {totalPages > 1 && (
                 <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
                   <button type="button" disabled={currentPage === 1}
-                    onClick={() => changePage(category.id, currentPage - 1)}
+                    onClick={() => changePage(category, currentPage - 1)}
                     className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#123B55] transition hover:border-[#19A7A0] disabled:cursor-not-allowed disabled:opacity-40">
                     <ChevronLeft size={15} /> Previous
                   </button>
                   {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
-                    <button key={page} type="button" onClick={() => changePage(category.id, page)}
+                    <button key={page} type="button" onClick={() => changePage(category, page)}
                       className={`h-9 min-w-9 rounded-lg border px-3 text-xs font-semibold transition ${currentPage === page
                         ? "border-[#19A7A0] bg-[#19A7A0] text-white"
                         : "border-[#E2E8F0] bg-white text-[#123B55] hover:border-[#19A7A0]"}`}>
@@ -188,7 +188,7 @@ const JobsOfTheDay = () => {
                     </button>
                   ))}
                   <button type="button" disabled={currentPage === totalPages}
-                    onClick={() => changePage(category.id, currentPage + 1)}
+                    onClick={() => changePage(category, currentPage + 1)}
                     className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#123B55] transition hover:border-[#19A7A0] disabled:cursor-not-allowed disabled:opacity-40">
                     Next <ChevronRight size={15} />
                   </button>
