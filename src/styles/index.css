@@ -1,0 +1,94 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+@import "tailwindcss";
+
+@theme {
+  /* Brand Colors */
+  --color-primary: #123B55;
+  --color-primary-dark: #0B2D42;
+
+  --color-secondary: #19A7A0;
+  --color-secondary-dark: #138B85;
+
+  /* Background Colors */
+  --color-background: #F4F8FA;
+  --color-mint: #E8F5F3;
+  --color-peach: #FFF3EA;
+
+  /* Text Colors */
+  --color-heading: #123B55;
+  --color-body: #243746;
+  --color-muted: #64748B;
+
+  /* Border */
+  --color-border: #E2E8F0;
+
+  /* Font */
+  --font-sans: "Inter", sans-serif;
+
+  /* Border Radius */
+  --radius-card: 16px;
+  --radius-button: 12px;
+
+  /* Shadows */
+  --shadow-card: 0 8px 24px rgba(18, 59, 85, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", sans-serif;
+  background: white;
+  color: #243746;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.footer-social {
+  display: flex;
+  height: 40px;
+  width: 40px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  transition: all 300ms ease;
+}
+
+.footer-social:hover {
+  background: #19a7a0;
+  border-color: #19a7a0;
+}
+@keyframes news-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes partners-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
