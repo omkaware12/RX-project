@@ -7,35 +7,37 @@ const vacancyApi = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 
-export interface MasterOption {
-  id: string;
-  name: string;
-  isActive?: boolean;
-  displayOrder?: number;
-  icon?: string;
-}
-
 export interface Vacancy {
   id: string;
   jobTitle: string;
   hospitalName: string;
   recruiterName?: string;
-  categoryId: string;
-  departmentId?: string;
-  locationId?: string;
-  salaryTypeId?: string;
-  workTypeId?: string;
+  category: string;
+  department?: string;
   location?: string;
   salary?: string;
-  salaryRange?: string;
+  salaryType?: string;
   qualification?: string;
   experience?: string;
+  jobType?: string;
   gender?: string;
   hospitalLogo?: string;
   status: string;
   isActive?: boolean;
   createdAt?: string;
-  postedAt?: string;
+}
+
+interface MasterDataRecord {
+  id: string;
+  data: string | Record<string, unknown>;
+}
+
+export interface HomepageMasterData {
+  categories: string[];
+  departments: string[];
+  locations: string[];
+  salaryTypes: string[];
+  workTypes: string[];
 }
 
 const getList = async <T,>(resource: string): Promise<T[]> => {
@@ -43,16 +45,32 @@ const getList = async <T,>(resource: string): Promise<T[]> => {
   return Array.isArray(response.data) ? response.data : [];
 };
 
-export const getVacancyHomepageData = async () => {
-  const [categories, departments, locations, salaryTypes, workTypes, vacancies] =
-    await Promise.all([
-      getList<MasterOption>("categories"),
-      getList<MasterOption>("departments"),
-      getList<MasterOption>("locations"),
-      getList<MasterOption>("salary-types"),
-      getList<MasterOption>("work-types"),
-      getList<Vacancy>("vacancies"),
-    ]);
+const emptyMasterData: HomepageMasterData = {
+  categories: [],
+  departments: [],
+  locations: [],
+  salaryTypes: [],
+  workTypes: [],
+};
 
-  return { categories, departments, locations, salaryTypes, workTypes, vacancies };
+export const getVacancyHomepageData = async () => {
+  const [masterRecords, vacancies] = await Promise.all([
+    getList<MasterDataRecord>("master-data"),
+    getList<Vacancy>("vacancies"),
+  ]);
+
+  let masterData = emptyMasterData;
+  if (masterRecords.length > 0) {
+    const raw = masterRecords[0].data;
+    const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+    masterData = {
+      categories: Array.isArray(parsed.categories) ? parsed.categories : [],
+      departments: Array.isArray(parsed.departments) ? parsed.departments : [],
+      locations: Array.isArray(parsed.locations) ? parsed.locations : [],
+      salaryTypes: Array.isArray(parsed.salaryTypes) ? parsed.salaryTypes : [],
+      workTypes: Array.isArray(parsed.workTypes) ? parsed.workTypes : [],
+    };
+  }
+
+  return { ...masterData, vacancies };
 };
