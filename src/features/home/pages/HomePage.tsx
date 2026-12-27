@@ -6,6 +6,7 @@ import HospitalUpdates from "../components/HospitalUpdates";
 import OurClients from "../components/OurClients";
 import HealthcareCategories from "../components/HealthcareCategories";
 import JobsOfTheDay from "../components/JobsOfTheDay";
+import HowItWorks from "../components/HowItWorks";
 
 const HomePage = () => {
   return (
@@ -18,6 +19,7 @@ const HomePage = () => {
         <OurClients />
         <JobsOfTheDay />
         <HealthcareCategories />
+        <HowItWorks />
       </main>
 
       <Footer />
