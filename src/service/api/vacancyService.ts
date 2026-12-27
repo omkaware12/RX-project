@@ -29,7 +29,8 @@ export interface Vacancy {
 
 interface MasterDataRecord {
   id: string;
-  data: string | Record<string, unknown>;
+  data?: string | Record<string, unknown>;
+  masterData?: string | Record<string, unknown>;
 }
 
 export interface HomepageMasterData {
@@ -53,24 +54,56 @@ const emptyMasterData: HomepageMasterData = {
   workTypes: [],
 };
 
+const parseMasterData = (record?: MasterDataRecord): HomepageMasterData => {
+  if (!record) return emptyMasterData;
+
+  const raw = record.data ?? record.masterData;
+  if (raw == null || raw === "") return emptyMasterData;
+
+  try {
+    const parsed: unknown = typeof raw === "string" ? JSON.parse(raw) : raw;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return emptyMasterData;
+    }
+
+    const value = parsed as Record<string, unknown>;
+    const strings = (key: string) =>
+      Array.isArray(value[key])
+        ? (value[key] as unknown[]).filter(
+            (item): item is string => typeof item === "string" && item.trim().length > 0
+          )
+        : [];
+
+    return {
+      categories: strings("categories"),
+      departments: strings("departments"),
+      locations: strings("locations"),
+      salaryTypes: strings("salaryTypes"),
+      workTypes: strings("workTypes"),
+    };
+  } catch (error) {
+    console.error("Unable to parse master-data record. Check the MockAPI data field.", error);
+    return emptyMasterData;
+  }
+};
+
 export const getVacancyHomepageData = async () => {
   const [masterRecords, vacancies] = await Promise.all([
     getList<MasterDataRecord>("master-data"),
     getList<Vacancy>("vacancies"),
   ]);
 
-  let masterData = emptyMasterData;
-  if (masterRecords.length > 0) {
-    const raw = masterRecords[0].data;
-    const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
-    masterData = {
-      categories: Array.isArray(parsed.categories) ? parsed.categories : [],
-      departments: Array.isArray(parsed.departments) ? parsed.departments : [],
-      locations: Array.isArray(parsed.locations) ? parsed.locations : [],
-      salaryTypes: Array.isArray(parsed.salaryTypes) ? parsed.salaryTypes : [],
-      workTypes: Array.isArray(parsed.workTypes) ? parsed.workTypes : [],
-    };
-  }
+  const masterData = parseMasterData(masterRecords[0]);
+  const publishedVacancies = vacancies.filter(
+    (vacancy) =>
+      vacancy.status?.toUpperCase() === "PUBLISHED" && vacancy.isActive !== false
+  );
 
-  return { ...masterData, vacancies };
+  // If master-data is empty, still show categories represented by published vacancies.
+  const categories =
+    masterData.categories.length > 0
+      ? masterData.categories
+      : [...new Set(publishedVacancies.map((vacancy) => vacancy.category).filter(Boolean))];
+
+  return { ...masterData, categories, vacancies };
 };
